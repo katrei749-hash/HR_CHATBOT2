@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UW Oshkosh HR Interview Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Variables ─────────────────────────────── */
+    :root {
+      --gold:      #C8A84B;
+      --gold-lt:   #E8CF7A;
+      --navy:      #002147;
+      --navy-md:   #0A2E5A;
+      --navy-lt:   #1A4072;
+      --white:     #FFFFFF;
+      --off-white: #F7F5F0;
+      --mist:      #EDF1F7;
+      --text:      #1A1A2E;
+      --text-md:   #4A4A6A;
+      --border:    rgba(200,168,75,0.25);
+      --shadow:    0 8px 40px rgba(0,33,71,0.14);
+      --r:         12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--navy);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    /* ── Background texture ───────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% -10%, rgba(200,168,75,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 90% 100%, rgba(26,64,114,0.6) 0%, transparent 60%),
+        linear-gradient(160deg, #002147 0%, #0A2E5A 50%, #001830 100%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── Header ───────────────────────────────── */
+    header {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 860px;
+      padding: 36px 24px 0;
+      text-align: center;
+    }
+
+    .crest {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .crest-icon {
+      width: 52px; height: 52px;
+      background: var(--gold);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 0 0 4px rgba(200,168,75,0.2);
+    }
+
+    .crest-text {
+      text-align: left;
+    }
+
+    .crest-text .univ {
+      font-family: 'Playfair Display', serif;
+      font-size: 15px;
+      color: var(--gold-lt);
+      letter-spacing: 0.06em;
+      font-weight: 600;
+    }
+
+    .crest-text .dept {
+      font-size: 11px;
+      color: rgba(255,255,255,0.55);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(22px, 4vw, 34px);
+      color: var(--white);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    header p.subtitle {
+      font-size: 14px;
+      color: rgba(255,255,255,0.55);
+      letter-spacing: 0.04em;
+    }
+
+    .gold-rule {
+      width: 60px; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 16px auto 0;
+    }
+
+    /* ── Main card ────────────────────────────── */
+    main {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 760px;
+      margin: 28px 16px 48px;
+      background: var(--white);
+      border-radius: 20px;
+      box-shadow: var(--shadow), 0 0 0 1px rgba(200,168,75,0.15);
+      overflow: hidden;
+      /* Only the active screen is visible — others are truly gone */
+    }
+
+    /* ── Screen system ────────────────────────── */
+    .screen {
+      display: none !important;
+    }
+
+    .screen.active {
+      display: block !important;
+    }
+
+    /* ── Setup screen ─────────────────────────── */
+    #setup-screen { padding: 40px 44px 44px; }
+
+    #setup-screen h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    #setup-screen .lead {
+      color: var(--text-md);
+      font-size: 14px;
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--navy-lt);
+      margin-bottom: 10px;
+    }
+
+    /* Interview type cards */
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .type-card {
+      border: 2px solid var(--border);
+      border-radius: var(--r);
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s ease;
+      background: var(--off-white);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .type-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-md) 100%);
+      opacity: 0;
+      transition: opacity .2s ease;
+    }
+
+    .type-card.selected { border-color: var(--gold); }
+    .type-card.selected::before { opacity: 1; }
+
+    .type-card .icon {
+      font-size: 26px;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+      display: block;
+    }
+
+    .type-card .name {
+      font-family: 'Playfair Display', serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+      position: relative;
+      z-index: 1;
+      transition: color .2s ease;
+      line-height: 1.3;
+    }
+
+    .type-card.selected .name { color: var(--gold-lt); }
+
+    .type-card .desc {
+      font-size: 11px;
+      color: var(--text-md);
+      margin-top: 4px;
+      position: relative;
+      z-index: 1;
+      transition: color .2s ease;
+      line-height: 1.4;
+    }
+
+    .type-card.selected .desc { color: rgba(255,255,255,0.6); }
+
+    /* Selects */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .form-group { display: flex; flex-direction: column; }
+
+    select {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--off-white);
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230A2E5A' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      cursor: pointer;
+      transition: border-color .2s;
+      margin-top: 8px;
+    }
+
+    select:focus { outline: none; border-color: var(--gold); }
+
+    /* Anon notice */
+    .anon-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(200,168,75,0.08);
+      border: 1px solid rgba(200,168,75,0.25);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 28px;
+      font-size: 13px;
+      color: var(--text-md);
+    }
+
+    .anon-badge .shield { font-size: 18px; }
+
+    /* Start button */
+    .btn-start {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-lt) 100%);
+      color: var(--white);
+      border: none;
+      border-radius: var(--r);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all .2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-start::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .btn-start:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,33,71,0.3); }
+    .btn-start:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ── Chat screen ──────────────────────────── */
+    #chat-screen { display: flex; flex-direction: column; height: 580px; }
+
+    .chat-topbar {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-md) 100%);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(200,168,75,0.2);
+    }
+
+    .chat-topbar .interview-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .interview-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .interview-label {
+      font-size: 13px;
+      color: var(--gold-lt);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+
+    .interview-meta {
+      font-size: 11px;
+      color: rgba(255,255,255,0.45);
+    }
+
+    .progress-wrap {
+      flex: 1;
+      max-width: 160px;
+    }
+
+    .progress-label {
+      font-size: 10px;
+      color: rgba(255,255,255,0.5);
+      text-align: right;
+      margin-bottom: 4px;
+    }
+
+    .progress-bar {
+      height: 3px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--gold);
+      border-radius: 99px;
+      transition: width .4s ease;
+      width: 0%;
+    }
+
+    /* Messages */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: var(--off-white);
+    }
+
+    .messages::-webkit-scrollbar { width: 4px; }
+    .messages::-webkit-scrollbar-track { background: transparent; }
+    .messages::-webkit-scrollbar-thumb { background: rgba(0,33,71,0.15); border-radius: 99px; }
+
+    .msg {
+      display: flex;
+      gap: 12px;
+      max-width: 86%;
+      animation: msgIn .3s ease;
+    }
+
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.bot { align-self: flex-start; }
+    .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+
+    .msg-avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-lt) 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,33,71,0.2);
+    }
+
+    .msg-bubble {
+      padding: 13px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .msg.bot .msg-bubble {
+      background: var(--white);
+      color: var(--text);
+      border-radius: 4px 16px 16px 16px;
+      box-shadow: 0 2px 10px rgba(0,33,71,0.07);
+    }
+
+    .msg.user .msg-bubble {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-lt) 100%);
+      color: var(--white);
+      border-radius: 16px 4px 16px 16px;
+    }
+
+    /* Typing indicator */
+    .typing-indicator {
+      display: flex; gap: 4px; align-items: center; padding: 8px 4px;
+    }
+
+    .typing-indicator span {
+      width: 6px; height: 6px;
+      background: var(--navy-lt);
+      border-radius: 50%;
+      animation: bounce .8s infinite;
+    }
+
+    .typing-indicator span:nth-child(2) { animation-delay: .15s; }
+    .typing-indicator span:nth-child(3) { animation-delay: .30s; }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* HR contact banner */
+    .hr-banner {
+      margin: 4px 0;
+      background: linear-gradient(135deg, #FFF9ED 0%, #FFF3D4 100%);
+      border: 1px solid rgba(200,168,75,0.4);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.6;
+      animation: msgIn .3s ease;
+    }
+
+    .hr-banner strong { color: var(--navy); }
+
+    .hr-banner a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      background: var(--navy);
+      color: var(--gold-lt);
+      text-decoration: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all .2s;
+    }
+
+    .hr-banner a:hover {
+      background: var(--navy-lt);
+      transform: translateY(-1px);
+    }
+
+    /* Input area */
+    .chat-input-area {
+      padding: 16px 20px;
+      background: var(--white);
+      border-top: 1px solid rgba(0,33,71,0.08);
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    textarea {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      resize: none;
+      line-height: 1.5;
+      max-height: 100px;
+      overflow-y: auto;
+      transition: border-color .2s;
+      background: var(--off-white);
+    }
+
+    textarea:focus { outline: none; border-color: var(--navy-lt); background: var(--white); }
+    textarea::placeholder { color: rgba(100,100,120,0.5); }
+    textarea:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-send {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-lt) 100%);
+      border: none;
+      color: var(--white);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s;
+      flex-shrink: 0;
+    }
+
+    .btn-send:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(0,33,71,0.3); }
+    .btn-send:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    /* ── Complete screen ──────────────────────── */
+    #complete-screen { padding: 52px 44px; text-align: center; }
+
+    .complete-icon {
+      width: 72px; height: 72px;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-lt) 100%);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px;
+      margin: 0 auto 24px;
+      box-shadow: 0 0 0 8px rgba(0,33,71,0.08);
+    }
+
+    #complete-screen h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      color: var(--navy);
+      margin-bottom: 14px;
+    }
+
+    #complete-screen p {
+      color: var(--text-md);
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: 480px;
+      margin: 0 auto 10px;
+    }
+
+    .complete-seal {
+      width: 80px;
+      margin: 28px auto 0;
+      opacity: 0.15;
+    }
+
+    .btn-restart {
+      margin-top: 28px;
+      padding: 13px 32px;
+      border: 2px solid var(--navy);
+      background: transparent;
+      border-radius: var(--r);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--navy);
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .btn-restart:hover { background: var(--navy); color: var(--white); }
+
+    /* ── Responsive ───────────────────────────── */
+    @media (max-width: 600px) {
+      #setup-screen { padding: 28px 20px 32px; }
+      .type-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      #chat-screen { height: 520px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="crest">
+    <div class="crest-icon">🦅</div>
+    <div class="crest-text">
+      <div class="univ">University of Wisconsin Oshkosh</div>
+      <div class="dept">Human Resources Department</div>
+    </div>
+  </div>
+  <h1>Employee Interview Portal</h1>
+  <p class="subtitle">Confidential &amp; Anonymous — Your voice shapes our community</p>
+  <div class="gold-rule"></div>
+</header>
+
+<main>
+
+  <!-- ── SETUP SCREEN ─────────────────────────────── -->
+  <section id="setup-screen" class="screen active">
+    <h2>Begin Your Interview</h2>
+    <p class="lead">Please select the interview type and provide a few details before we begin. All responses are completely anonymous.</p>
+
+    <div class="anon-badge">
+      <span class="shield">🔒</span>
+      <span>This interview is <strong>fully anonymous</strong>. No personally identifying information is collected.</span>
+    </div>
+
+    <p class="field-label">Select Interview Type</p>
+    <div class="type-grid" id="type-grid">
+      <div class="type-card" data-type="stay" onclick="selectType(this)">
+        <span class="icon">💼</span>
+        <div class="name">Stay Interview</div>
+        <div class="desc">Help us understand what keeps you here</div>
+      </div>
+      <div class="type-card" data-type="ninety_day" onclick="selectType(this)">
+        <span class="icon">🌱</span>
+        <div class="name">90-Day Check-In</div>
+        <div class="desc">New employee milestone conversation</div>
+      </div>
+      <div class="type-card" data-type="exit" onclick="selectType(this)">
+        <span class="icon">🎓</span>
+        <div class="name">Exit Interview</div>
+        <div class="desc">Share feedback as you transition</div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="field-label" for="department">Your Department</label>
+        <select id="department">
+          <option value="" disabled selected>Select department…</option>
+          <option>Academic Affairs</option>
+          <option>Administrative Services</option>
+          <option>Athletics</option>
+          <option>Auxiliary Services</option>
+          <option>Chancellor's Office</option>
+          <option>Enrollment Management</option>
+          <option>Facilities / Custodial</option>
+          <option>Finance</option>
+          <option>Human Resources</option>
+          <option>Information Technology</option>
+          <option>Library</option>
+          <option>Marketing &amp; Communications</option>
+          <option>Research &amp; Sponsored Programs</option>
+          <option>Student Affairs</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="field-label" for="tenure">Time with UW Oshkosh</label>
+        <select id="tenure">
+          <option value="" disabled selected>Select tenure…</option>
+          <option>Less than 6 months</option>
+          <option>6–12 months</option>
+          <option>1–3 years</option>
+          <option>4–7 years</option>
+          <option>More than 7 years</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-start" id="start-btn" onclick="startInterview()" disabled>
+      Begin Interview →
+    </button>
+  </section>
+
+  <!-- ── CHAT SCREEN ──────────────────────────────── -->
+  <section id="chat-screen" class="screen">
+    <div class="chat-topbar">
+      <div class="interview-badge">
+        <div class="interview-dot"></div>
+        <div>
+          <div class="interview-label" id="chat-title">Stay Interview</div>
+          <div class="interview-meta" id="chat-meta">Anonymous · UW Oshkosh HR</div>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label" id="progress-label">Question 0 of ~11</div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="chat-input-area">
+      <textarea
+        id="user-input"
+        placeholder="Type your response here…"
+        rows="1"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"
+      ></textarea>
+      <button class="btn-send" id="send-btn" onclick="sendMessage()" title="Send">➤</button>
+    </div>
+  </section>
+
+  <!-- ── COMPLETE SCREEN ─────────────────────────── -->
+  <section id="complete-screen" class="screen">
+    <div class="complete-icon" id="complete-icon">✓</div>
+    <h2 id="complete-title">Interview Complete</h2>
+    <p id="complete-msg">Thank you for sharing your experience.</p>
+    <p style="font-size:13px; color: var(--text-md); margin-top:16px;">
+      Your responses have been securely recorded and will be reviewed by the HR team to help improve the UW Oshkosh workplace experience.
+    </p>
+    <button class="btn-restart" onclick="restart()">← Start a New Interview</button>
+  </section>
+
+</main>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────────────────
+  let selectedType = null;
+  let sessionId = null;
+  let questionCount = 0;
+  let isSending = false;
+
+  const LABELS = {
+    stay: '💼 Stay Interview',
+    ninety_day: '🌱 90-Day Check-In',
+    exit: '🎓 Exit Interview'
+  };
+
+  const COMPLETE_MSGS = {
+    stay: {
+      icon: '💛',
+      title: 'Thank You for Your Feedback!',
+      msg: `Your responses mean the world to us. At UW Oshkosh, our people are our greatest strength — and hearing what keeps you here helps us build a workplace where everyone can thrive. We are committed to acting on your feedback and continuing to make UW Oshkosh a place where you feel valued, supported, and inspired every day.`
+    },
+    ninety_day: {
+      icon: '🌟',
+      title: 'Welcome to the Titan Family!',
+      msg: `Thank you for sharing your early experiences with us. Your insights as a new member of the UW Oshkosh community are incredibly valuable. We are dedicated to ensuring your continued growth and success here, and we look forward to building something great together. Welcome aboard — we are so glad you are here!`
+    },
+    exit: {
+      icon: '🎓',
+      title: 'Thank You for Everything You Have Given',
+      msg: `On behalf of the entire University of Wisconsin Oshkosh community, we want to sincerely thank you for your time, dedication, and contributions here. Your feedback will help us grow and improve for those who come after you. We wish you all the best in your next chapter — once a Titan, always a Titan.`
+    }
+  };
+
+  // ── UI helpers ─────────────────────────────────────────────────────────────
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function selectType(card) {
+    document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedType = card.dataset.type;
+    validateForm();
+  }
+
+  function validateForm() {
+    const ok = selectedType && document.getElementById('department').value && document.getElementById('tenure').value;
+    document.getElementById('start-btn').disabled = !ok;
+  }
+
+  document.getElementById('department').addEventListener('change', validateForm);
+  document.getElementById('tenure').addEventListener('change', validateForm);
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  }
+
+  function addMessage(role, content) {
+    const msgs = document.getElementById('messages');
+    const wrap = document.createElement('div');
+    wrap.className = `msg ${role}`;
+    const avatar = document.createElement('div');
+    avatar.className = 'msg-avatar';
+    avatar.textContent = role === 'bot' ? '🦅' : '👤';
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble';
+    bubble.innerHTML = content.replace(/\n/g, '<br>');
+    wrap.appendChild(avatar);
+    wrap.appendChild(bubble);
+    msgs.appendChild(wrap);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function addTyping() {
+    const msgs = document.getElementById('messages');
+    const wrap = document.createElement('div');
+    wrap.className = 'msg bot';
+    wrap.id = 'typing-msg';
+    wrap.innerHTML = `
+      <div class="msg-avatar">🦅</div>
+      <div class="msg-bubble">
+        <div class="typing-indicator">
+          <span></span><span></span><span></span>
+        </div>
+      </div>`;
+    msgs.appendChild(wrap);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function removeTyping() {
+    const t = document.getElementById('typing-msg');
+    if (t) t.remove();
+  }
+
+  function addHrBanner() {
+    const msgs = document.getElementById('messages');
+    const banner = document.createElement('div');
+    banner.className = 'hr-banner';
+    banner.innerHTML = `
+      <strong>💬 Would you like to speak with someone from HR?</strong><br>
+      If you'd prefer to have a personal conversation with a member of the Human Resources team, we are here for you.
+      <br>
+      <a href="https://www.uwosh.edu/hr/about-us/" target="_blank" rel="noopener">
+        👥 Visit HR — Find Our Contact Information →
+      </a>
+      <br>
+      <span style="font-size:12px; color: #888; display:block; margin-top:6px;">
+        The HR About Us page lists direct contact information for all HR staff members.
+      </span>`;
+    msgs.appendChild(banner);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function updateProgress(count) {
+    const pct = Math.min((count / 11) * 100, 100);
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('progress-label').textContent = `Question ${count} of ~11`;
+  }
+
+  // ── Interview flow ─────────────────────────────────────────────────────────
+  async function startInterview() {
+    const dept = document.getElementById('department').value;
+    const tenure = document.getElementById('tenure').value;
+    if (!selectedType || !dept || !tenure) return;
+
+    document.getElementById('start-btn').disabled = true;
+    document.getElementById('start-btn').textContent = 'Starting…';
+
+    try {
+      const res = await fetch('/api/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ interviewType: selectedType, department: dept, tenure })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+
+      sessionId = data.sessionId;
+      questionCount = 1;
+
+      // Setup chat UI
+      document.getElementById('chat-title').textContent = LABELS[selectedType];
+      document.getElementById('chat-meta').textContent = `${dept} · ${tenure} · Anonymous`;
+      document.getElementById('messages').innerHTML = '';
+      updateProgress(1);
+
+      showScreen('chat-screen');
+      addMessage('bot', data.message);
+
+      document.getElementById('user-input').focus();
+    } catch (err) {
+      alert('Unable to start interview. Please check your connection and try again.');
+      document.getElementById('start-btn').disabled = false;
+      document.getElementById('start-btn').textContent = 'Begin Interview →';
+    }
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('user-input');
+    const text = input.value.trim();
+    if (!text || isSending) return;
+
+    isSending = true;
+    input.disabled = true;
+    document.getElementById('send-btn').disabled = true;
+
+    addMessage('user', text);
+    input.value = '';
+    input.style.height = 'auto';
+
+    addTyping();
+
+    try {
+      const res = await fetch('/api/message', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId, userMessage: text })
+      });
+      const data = await res.json();
+
+      removeTyping();
+
+      if (data.offerHrContact) {
+        addHrBanner();
+      }
+
+      if (data.isComplete) {
+        addMessage('bot', data.message);
+        setTimeout(() => showComplete(data.interviewType), 1800);
+      } else {
+        addMessage('bot', data.message);
+        questionCount++;
+        updateProgress(questionCount);
+        input.disabled = false;
+        document.getElementById('send-btn').disabled = false;
+        input.focus();
+      }
+    } catch (err) {
+      removeTyping();
+      addMessage('bot', 'I\'m sorry, something went wrong. Please try again or refresh the page.');
+      input.disabled = false;
+      document.getElementById('send-btn').disabled = false;
+    }
+
+    isSending = false;
+  }
+
+  function showComplete(type) {
+    const info = COMPLETE_MSGS[type] || COMPLETE_MSGS.stay;
+    document.getElementById('complete-icon').textContent = info.icon;
+    document.getElementById('complete-title').textContent = info.title;
+    document.getElementById('complete-msg').textContent = info.msg;
+    showScreen('complete-screen');
+  }
+
+  function restart() {
+    // Save partial if needed (fire and forget)
+    if (sessionId) {
+      fetch('/api/save-partial', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId })
+      }).catch(() => {});
+    }
+
+    selectedType = null;
+    sessionId = null;
+    questionCount = 0;
+    document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById('department').value = '';
+    document.getElementById('tenure').value = '';
+    document.getElementById('start-btn').textContent = 'Begin Interview →';
+    document.getElementById('start-btn').disabled = true;
+    showScreen('setup-screen');
+  }
+
+  // Save partial on page unload (browser closing / navigating away)
+  window.addEventListener('beforeunload', () => {
+    if (sessionId) {
+      navigator.sendBeacon('/api/save-partial', new Blob([JSON.stringify({ sessionId })], { type: 'application/json' }));
+    }
+  });
+</script>
+
+</body>
+</html>
